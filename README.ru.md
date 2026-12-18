@@ -210,6 +210,7 @@ Windows-лаунчер тоже хранит последнюю папку фл�
 | Xiaomi Mi Router 3G (Breed) (**MT7621A**, MIPS) | так же | DDR3 256 МБ | **параллельный NAND 128 МБ** (разметка Xiaomi) | 3.0 | Breed 1.2 + OpenWrt |
 | Xiaomi Mi Router 4 (стоковый U-Boot) (**MT7621A**, MIPS) | 1G WAN (PHY 4 MT7530 напрямую на GMAC1) + 2×1G LAN MT7530; Wi-Fi MT7603E + MT7612E на PCIe («радиомолчащие») | DDR3 128 МБ | **параллельный NAND 128 МБ** (разметка Xiaomi) | – | стоковый U-Boot 1.1.3 Xiaomi + OpenWrt |
 | Cudy WR1300S (**MT7621A**, MIPS) | 1G WAN (PHY 0 MT7530 напрямую на GMAC1) + 4×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) на PCIe («радиомолчащие») | DDR3 128 МБ | **SPI-NOR 16 МБ** | 3.0 | стоковый U-Boot 1.1.3 Cudy + OpenWrt 25.12.5 (сторонняя сборка, платы ещё нет в OpenWrt) |
+| Cudy WR1300S NAND (**MT7621A**, MIPS) | 1G WAN (PHY 0 MT7530 напрямую на GMAC1) + 4×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) на PCIe («радиомолчащие») | DDR3 128 МБ | **128 МБ параллельной NAND** | 3.0 | U-Boot 2026.07 + OpenWrt 25.12.6 (модификация с параллельной NAND 128 МБ) |
 | Cudy M1300 v2 (**MT7621A**, MIPS) | 1G WAN (PHY 4 MT7530 напрямую на GMAC1) + 1G LAN порт 3 MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) на PCIe («радиомолчащие») | DDR3 128 МБ | **SPI-NOR 16 МБ** | – | стоковый U-Boot 1.1.3 Cudy + OpenWrt; стоковая прошивка Cudy (LEDE, ядро 4.4) — из дампа флеша вашего роутера |
 | Xiaomi Mi Router 4A Gigabit Edition v2 (**MT7621A**, MIPS) | 1G WAN (порт 3 MT7530) + 2×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) на PCIe («радиомолчащие») | DDR3 128 МБ | **SPI-NOR 16 МБ** (разметка Xiaomi) | – | стоковый U-Boot 2018.09 Xiaomi + OpenWrt |
 | Xiaomi Mi Router 4A Gigabit Edition v2, 32 / 64 МБ (**MT7621A**, MIPS) | 1G WAN (порт 3 MT7530) + 2×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) на PCIe («радиомолчащие») | DDR3 128 МБ | **SPI-NOR 32 / 64 МБ** (заменённый чип) | – | Breed 1.1 (32 МБ) / U-Boot OpenWrt, собранный под неё + OpenWrt (ImageBuilder, свой DTB) |
@@ -449,6 +450,17 @@ tools/prepare-nand.sh --soc mt7621 --stock DIR xiaomi_mi-router-3g 25.12.5 nand-
 tools/prepare-nand.sh --soc mt7621 --nor --stock DIR cudy_wr1300s 25.12.5 nor-wr1300s
 ./emulator.sh -P cudy-wr1300s
 ```
+
+**Cudy WR1300S с параллельной NAND 128 МБ** требует Router Emulator 4.2
+или новее. Распакуйте архив пресетов и `Router-Emulator-nand-wr1300s.zip`
+рядом с эмулятором. Выберите `Cudy WR1300S 128MB NAND` или запустите
+`./emulator.sh -P cudy-wr1300s-nand`. В папке `nand-wr1300s/` пять разделов
+по порядку (`u-boot`, `factory`, `bdinfo`, `kernel`, `ubi`).
+Номера в именах файлов соответствуют порядку разделов во флеш-памяти.
+OpenWrt 25.12.6 выводит их в `/proc/mtd` в обратном порядке. Сохраните
+имена файлов из архива.
+Если вы использовали однофайловый дамп, сохраните старую папку отдельно
+и распакуйте новый дамп в пустую папку, чтобы номера MTD не повторялись.
 
 **Cudy M1300 v2** есть в OpenWrt (`cudy_m1300-v2`, папка `nor-m1300-v2`) и
 собирается так же, из его `u-boot` и `factory`. В стоковой прошивке оба

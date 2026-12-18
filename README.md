@@ -205,6 +205,7 @@ choose it once more after updating.
 | Xiaomi Mi Router 3G (Breed) (**MT7621A**, MIPS) | as above | DDR3 256 MB | **parallel NAND 128 MB** (Xiaomi layout) | 3.0 | Breed 1.2 + OpenWrt |
 | Xiaomi Mi Router 4 (stock U-Boot) (**MT7621A**, MIPS) | 1G WAN (MT7530 PHY 4 muxed to GMAC1) + 2×1G LAN MT7530; Wi-Fi MT7603E + MT7612E on PCIe (radio silent) | DDR3 128 MB | **parallel NAND 128 MB** (Xiaomi layout) | – | stock Xiaomi U-Boot 1.1.3 + OpenWrt |
 | Cudy WR1300S (**MT7621A**, MIPS) | 1G WAN (MT7530 PHY 0 muxed to GMAC1) + 4×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) on PCIe (radio silent) | DDR3 128 MB | **SPI-NOR 16 MB** | 3.0 | stock Cudy U-Boot 1.1.3 + OpenWrt 25.12.5 (third-party build, the board is not in OpenWrt yet) |
+| Cudy WR1300S NAND (**MT7621A**, MIPS) | 1G WAN (MT7530 PHY 0 muxed to GMAC1) + 4×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) on PCIe (radio silent) | DDR3 128 MB | **128 MB parallel NAND** | 3.0 | U-Boot 2026.07 + OpenWrt 25.12.6 (128 MB parallel NAND modification) |
 | Cudy M1300 v2 (**MT7621A**, MIPS) | 1G WAN (MT7530 PHY 4 muxed to GMAC1) + 1G LAN MT7530 port 3; Wi-Fi MT7603E + MT7663E (MT7613BE) on PCIe (radio silent) | DDR3 128 MB | **SPI-NOR 16 MB** | – | stock Cudy U-Boot 1.1.3 + OpenWrt; the stock Cudy firmware (LEDE, kernel 4.4) from a dump of your own router's flash |
 | Xiaomi Mi Router 4A Gigabit Edition v2 (**MT7621A**, MIPS) | 1G WAN (MT7530 port 3) + 2×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) on PCIe (radio silent) | DDR3 128 MB | **SPI-NOR 16 MB** (Xiaomi layout) | – | stock Xiaomi U-Boot 2018.09 + OpenWrt |
 | Xiaomi Mi Router 4A Gigabit Edition v2, 32 / 64 MB (**MT7621A**, MIPS) | 1G WAN (MT7530 port 3) + 2×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) on PCIe (radio silent) | DDR3 128 MB | **SPI-NOR 32 / 64 MB** (replaced chip) | – | Breed 1.1 (32 MB) / OpenWrt U-Boot built for it + OpenWrt (ImageBuilder, own DTB) |
@@ -444,6 +445,16 @@ the board data (encrypted) and the MAC: it is generated (MAC
 tools/prepare-nand.sh --soc mt7621 --nor --stock DIR cudy_wr1300s 25.12.5 nor-wr1300s
 ./emulator.sh -P cudy-wr1300s
 ```
+
+**Cudy WR1300S with 128 MB parallel NAND** requires Router Emulator 4.2
+or later. Extract the presets archive and `Router-Emulator-nand-wr1300s.zip`
+alongside the emulator. Select `Cudy WR1300S 128MB NAND` or run
+`./emulator.sh -P cudy-wr1300s-nand`. The `nand-wr1300s/` folder holds
+five partitions in order (`u-boot`, `factory`, `bdinfo`, `kernel`, `ubi`).
+The filenames follow physical flash order. OpenWrt 25.12.6 lists these
+partitions in reverse order in `/proc/mtd`. Keep the archive filenames.
+If you used the single-file dump, back up the old folder and extract
+the new one into an empty directory to avoid duplicate MTD numbers.
 
 **Cudy M1300 v2** is in OpenWrt (`cudy_m1300-v2`, folder `nor-m1300-v2`)
 and is built the same way, from its `u-boot` and `factory`. Its two ports
