@@ -1,0 +1,56 @@
+From 79de8240efc2d300d9c8d6945e074421c8b273f2 Mon Sep 17 00:00:00 2001
+From: Dmitry Mostovoy <stavultras@gmail.com>
+Date: Fri, 18 Dec 2026 09:09:07 +0300
+Subject: [PATCH] hw/mips/mt7621: honor BOOT_SRAM_BASE for self-loading NAND
+ stages
+
+With no second payload in the NAND header, SPL loads U-Boot itself.
+It sets SYSCTL BOOT_SRAM_BASE before powering up the secondary core
+and never returns to the BootROM to set the DRAM-ready mailbox.
+Read the entry point when the core starts so it can join coherence.
+Keep the mailbox path for two-stage NAND images.
+---
+ hw/mips/mt7621.c | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/hw/mips/mt7621.c b/hw/mips/mt7621.c
+index b2a5128..7fe3cc4 100644
+--- a/hw/mips/mt7621.c
++++ b/hw/mips/mt7621.c
+@@ -750,6 +750,10 @@ static void mt7621_cache_hook(CPUMIPSState *env, target_ulong addr,
+  * A stub at the reset vector does the jumps; it calls back into the model
+  * for step 2 by a write to BROM_TRIG.  Other cores, powered up later by
+  * the bootloader, wait for the mailbox and enter the bootloader as well.
++ *
++ * A zero bootloader offset describes a self-loading stage. It never
++ * returns to the ROM for step 2 and starts the other core itself,
++ * supplying the entry point in SYSCTL BOOT_SRAM_BASE.
+  */
+ #define BROM_TRIG       0xf00
+ #define BROM_SEC        0x100   /* stub of the other cores */
+@@ -816,6 +820,22 @@ static void mt7621_brom_nand(MT7621Board *b)
+     stub[10] = cpu_to_le32(0x3c08bfc0);             /* lui t0, 0xbfc0 */
+     stub[11] = cpu_to_le32(0xad000000 | BROM_TRIG); /* sw zero, TRIG(t0) */
+     brom_stub_jump(stub + 12, ldl_be_p(hdr + 0x14));
++
++    if (!ldl_be_p(hdr + 0x34)) {
++        uint32_t *sec = stub + BROM_SEC / 4;
++
++        /*
++         * SPL programs BOOT_SRAM_BASE before powering up core 1.
++         * Read it when that core starts, not at board reset. Waiting
++         * for BROM_MAGIC here would deadlock during CPS setup.
++         */
++        sec[0] = cpu_to_le32(0x3c1bbe00);  /* lui k1, 0xbe00 */
++        sec[1] = cpu_to_le32(0x8f790020);  /* lw t9, 0x20(k1) */
++        sec[2] = cpu_to_le32(0x03200008);  /* jr t9 */
++        sec[3] = 0;                        /* nop */
++        return;
++    }
++
+     /*
+      * A core the bootloader powers up starts here as well: it waits for
+      * "DRAM is up" in the mailbox and enters the bootloader too (whose
+-- 
+2.47.3
+
