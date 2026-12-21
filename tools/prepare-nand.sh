@@ -2,7 +2,7 @@
 # Download official OpenWrt images for an MT7981 or MT7986 device and build a
 # NAND folder for the emulator.
 #
-#   tools/prepare-nand.sh [--stock DIR] [--flash-type T --flash-id ID] PROFILE [VERSION] [OUTDIR]
+#   tools/prepare-nand.sh [--stock DIR] [--flash-type T --flash-id ID] [--mtdparts STR] PROFILE [VERSION] [OUTDIR]
 #
 #     PROFILE  OpenWrt device profile, e.g. cudy_wr3000p-v1, netis_nx31
 #              (see the target's profiles.json).  The OpenWrt BL2 + U-Boot
@@ -30,6 +30,10 @@
 #                     second chip is of the other type
 #     --no-bdinfo     layout without bdinfo (FIP 0x380000, ubi 0x580000;
 #                     MACs in Factory), e.g. netis boards
+#     --mtdparts STR  write mtdparts=STR to the vendor U-Boot environment
+#                     in u-boot-env (NAND --stock boards whose stock
+#                     bootloader default ubi partition is smaller than the
+#                     OpenWrt one, e.g. cudy_wr3000u-v1: 235520k(ubi))
 #     --local DIR     use the images in DIR (own builds, same names as
 #                     above) instead of downloading them
 #     --nor           SPI-NOR board (with --stock): BL2, u-boot-env, Factory,
@@ -104,6 +108,7 @@ LAYOUT=
 NOR=
 NORMB=
 CTYPE=nand; CID=; CMB=; C2ID=; C2MB=
+MTDPARTS=
 SOC=mt7981
 EMMC=
 UBIFIP=
@@ -130,6 +135,7 @@ while [ $# -gt 0 ]; do
     --ubi-fip) LAYOUT="--parts BL2:0x200000,ubi:-"; UBIFIP=--fip-in-ubi; shift ;;
     --ubi-factory) UBIFAC="--factory-volume $2"; shift 2 ;;
     --parts) LAYOUT="--parts $2"; shift 2 ;;
+    --mtdparts) MTDPARTS=$2; shift 2 ;;
     -h|--help) awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0"; exit 0 ;;
     *) break ;;
     esac
@@ -245,7 +251,8 @@ if [ -n "$STOCK" ] && [ "$SOC" != mt7621 ]; then
         exit 0
     fi
     "${MK[@]}" --flash-mb "$MB" $LAYOUT create -o "$OUT/" --bl2 "$BL2" --fip "$FIP" \
-        --sysupgrade "$SYS" ${FAC:+--factory "$FAC"} ${BDI:+--bdinfo "$BDI"} "${EEP[@]}" 2>&1 | grep -v '^ubinize'
+        --sysupgrade "$SYS" ${FAC:+--factory "$FAC"} ${BDI:+--bdinfo "$BDI"} \
+        ${MTDPARTS:+--env-mtdparts "$MTDPARTS"} "${EEP[@]}" 2>&1 | grep -v '^ubinize'
     exit 0
 fi
 # image name variants, first match wins

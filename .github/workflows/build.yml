@@ -253,6 +253,7 @@ jobs:
             [ "$(get openwrt-ubi-fip)" = 1 ] && set -- "$@" --ubi-fip
             [ -n "$(get openwrt-ubi-factory)" ] && set -- "$@" --ubi-factory "$(get openwrt-ubi-factory)"
             [ -n "$(get openwrt-parts)" ] && set -- "$@" --parts "$(get openwrt-parts)"
+            [ -n "$(get openwrt-mtdparts)" ] && set -- "$@" --mtdparts "$(get openwrt-mtdparts)"
             [ -n "$(get openwrt-nor-nand)" ] && set -- "$@" --nor-nand "$(get openwrt-nor-nand)"
             ver=$(get openwrt-version)
             tools/prepare-nand.sh "$@" "$(get openwrt)" "${ver:-$OPENWRT}" "work/flash/$(get dump-dir)"

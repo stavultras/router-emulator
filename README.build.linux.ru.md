@@ -109,7 +109,11 @@ tools/prepare-nand.sh cudy_wr3000p-v1 25.12.5        # -> nand-wr3000p/
 tools/prepare-nand.sh cudy_tr3000-v1 25.12.5         # -> nand-tr3000/
 tools/prepare-nand.sh cudy_wr3000p-v1 snapshot       # снапшот вместо релиза
 # стоковый загрузчик (дампы BL2 = *mtd0*.bin, FIP = *mtd4*.bin в wr3000u/)
-tools/prepare-nand.sh --stock wr3000u --flash-mb 256 cudy_wr3000u-v1 25.12.5
+# (--mtdparts: раздел ubi в OpenWrt 230 МБ, встроенное окружение стокового
+# U-Boot по умолчанию — 64 МБ; окружение в u-boot-env их согласует)
+tools/prepare-nand.sh --stock wr3000u --flash-mb 256 \
+  --mtdparts 'nmbm0:1024k(bl2),512k(u-boot-env),2048k(factory),256k(bdinfo),2048k(fip),235520k(ubi)' \
+  cudy_wr3000u-v1 25.12.5
 # своя сборка OpenWrt (образы *-ubootmod-* в папке)
 tools/prepare-nand.sh --local m3000/<сборка> cudy_m3000-v1 25.12.5
 # платы без раздела bdinfo (FIP 0x380000, ubi 0x580000)

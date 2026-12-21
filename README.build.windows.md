@@ -53,7 +53,9 @@ What [`build-windows.sh`](build-windows.sh) does:
    bootloader from dumps in DIR, `openwrt-no-bdinfo=1` selects the layout
    without bdinfo, `openwrt-nor=1` builds a SPI-NOR folder, `openwrt-emmc=1`
    an eMMC image (`openwrt-emmc-layout=` its GPT layout, `openwrt-uboot=` the
-   profile whose OpenWrt U-Boot it boots with); presets whose images or dumps are missing
+   profile whose OpenWrt U-Boot it boots with), `openwrt-mtdparts=STR`
+   writes `mtdparts=STR` to the vendor U-Boot environment (when the stock
+   default ubi partition differs from OpenWrt's); presets whose images or dumps are missing
    are packaged without a NAND folder;
 6. rebuilds QEMU with profile-guided optimisation
    ([`tools/pgo-windows.sh`](tools/pgo-windows.sh)): builds clang's profile

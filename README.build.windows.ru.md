@@ -53,7 +53,9 @@ VERSION=snapshot ./build-windows.sh   # другая версия OpenWrt
    стоковый загрузчик из дампов в ПАПКЕ, `openwrt-no-bdinfo=1` выбирает
    разметку без bdinfo, `openwrt-nor=1` собирает папку SPI-NOR, `openwrt-emmc=1` —
    образ eMMC (`openwrt-emmc-layout=` — его разметка GPT, `openwrt-uboot=` —
-   профиль, чей U-Boot OpenWrt его загружает); пресеты без образов или дампов
+   профиль, чей U-Boot OpenWrt его загружает), `openwrt-mtdparts=STR`
+   записывает `mtdparts=STR` в окружение стокового U-Boot (когда раздел ubi
+   по умолчанию в стоковом загрузчике не совпадает с OpenWrt); пресеты без образов или дампов
    попадают в пакет без папки NAND;
 6. пересобирает QEMU с оптимизацией по профилю (PGO,
    [`tools/pgo-windows.sh`](tools/pgo-windows.sh)): собирает профильный

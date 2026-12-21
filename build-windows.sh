@@ -124,6 +124,7 @@ for f in presets/*.ini; do
     [ "$(get openwrt-ubi-fip)" = 1 ] && set -- "$@" --ubi-fip
     [ -n "$(get openwrt-ubi-factory)" ] && set -- "$@" --ubi-factory "$(get openwrt-ubi-factory)"
     [ -n "$(get openwrt-parts)" ] && set -- "$@" --parts "$(get openwrt-parts)"
+    [ -n "$(get openwrt-mtdparts)" ] && set -- "$@" --mtdparts "$(get openwrt-mtdparts)"
     [ "$(get openwrt-nor)" = 1 ] && set -- "$@" --nor
     for k in flash-type flash-id flash-mb flash2-id flash2-mb; do
         [ -n "$(get $k)" ] && set -- "$@" --$k "$(get $k)"

@@ -302,13 +302,15 @@ def strip_fwtool(data):
     return data
 
 
-def uboot_env(lines, size):
-    """U-Boot environment of a redundant-env build (CRC32, flags, data)."""
+def uboot_env(lines, size, redundant=True):
+    """U-Boot environment (CRC32 + data, with flags byte if redundant)."""
+    hdr = 5 if redundant else 4
     data = b"\0".join(l.encode() for l in lines) + b"\0\0"
-    if len(data) > size - 5:
+    if len(data) > size - hdr:
         sys.exit("U-Boot environment larger than %#x bytes" % size)
-    data = data.ljust(size - 5, b"\0")
-    return zlib.crc32(data).to_bytes(4, "little") + b"\1" + data
+    data = data.ljust(size - hdr, b"\0")
+    return zlib.crc32(data).to_bytes(4, "little") + \
+        (b"\1" if redundant else b"") + data
 
 
 def nor_nand(args, env):
@@ -553,6 +555,21 @@ def wifi_eeprom(chip, mac):
 
 def cmd_create(args):
     nand = Nand(args.input) if args.input else Nand()
+    env = None
+    if args.env:
+        env = [l.rstrip("\n") for l in open(args.env) if l.strip()
+               and not l.startswith("#")]
+    if args.env_mtdparts:
+        if env:
+            sys.exit("--env and --env-mtdparts are mutually exclusive")
+        env = ["mtdparts=" + args.env_mtdparts]
+    if env:
+        if "u-boot-env" not in PARTS:
+            sys.exit("no u-boot-env partition in this layout")
+        data = uboot_env(env, args.env_size, args.env_redundant)
+        if len(data) > PARTS["u-boot-env"][1]:
+            sys.exit("U-Boot environment larger than the u-boot-env partition")
+        nand.write(PARTS["u-boot-env"][0], data)
     if args.wifi_eeprom and not args.factory:
         mac = bytes([0x02] + [random.randrange(256) for _ in range(5)])
         nand.write(PARTS["factory"][0], wifi_eeprom(int(args.wifi_eeprom, 16),
@@ -677,6 +694,18 @@ def main():
     c.add_argument("--wifi-eeprom", metavar="CHIP",
                    help="without --factory: minimal Wi-Fi EEPROM for this chip "
                         "(hex, e.g. 7986) at the start of Factory")
+    c.add_argument("--env", metavar="FILE",
+                   help="U-Boot environment (one name=value per line) for "
+                        "'u-boot-env'")
+    c.add_argument("--env-mtdparts", metavar="STR",
+                   help="write mtdparts=STR to the 'u-boot-env' environment "
+                        "(vendor bootloader whose default ubi partition is "
+                        "smaller than OpenWrt's)")
+    c.add_argument("--env-size", type=parse_int, default=0x20000,
+                   help="CONFIG_ENV_SIZE of the U-Boot (default %(default)s)")
+    c.add_argument("--env-redundant", action="store_true",
+                   help="redundant environment layout (CONFIG_ENV_REDUNDANT); "
+                        "default: single copy (e.g. vendor MediaTek U-Boot)")
     c.set_defaults(func=cmd_create)
 
     for name, fn, h in (("write", cmd_write, "write a file at an offset"),

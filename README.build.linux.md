@@ -110,7 +110,11 @@ tools/prepare-nand.sh cudy_wr3000p-v1 25.12.5        # -> nand-wr3000p/
 tools/prepare-nand.sh cudy_tr3000-v1 25.12.5         # -> nand-tr3000/
 tools/prepare-nand.sh cudy_wr3000p-v1 snapshot       # snapshot instead of a release
 # vendor bootloader kept (dumps of BL2 = *mtd0*.bin, FIP = *mtd4*.bin in wr3000u/)
-tools/prepare-nand.sh --stock wr3000u --flash-mb 256 cudy_wr3000u-v1 25.12.5
+# (--mtdparts: the preset's OpenWrt ubi partition is 230 MB, stock U-Boot's
+# built-in default is 64 MB; the env written to u-boot-env makes them agree)
+tools/prepare-nand.sh --stock wr3000u --flash-mb 256 \
+  --mtdparts 'nmbm0:1024k(bl2),512k(u-boot-env),2048k(factory),256k(bdinfo),2048k(fip),235520k(ubi)' \
+  cudy_wr3000u-v1 25.12.5
 # own OpenWrt build (the *-ubootmod-* images in a folder)
 tools/prepare-nand.sh --local m3000/<build> cudy_m3000-v1 25.12.5
 # boards without a bdinfo partition (FIP 0x380000, ubi 0x580000)

@@ -91,7 +91,9 @@ destructive tests, never test on a folder you cannot recreate. Names:
 
 ```bash
 tools/prepare-nand.sh cudy_wr3000p-v1 25.12.5             # official images (or: snapshot)
-tools/prepare-nand.sh --stock DIR --flash-mb 256 cudy_wr3000u-v1 25.12.5  # keep vendor BL2/FIP
+tools/prepare-nand.sh --stock DIR --flash-mb 256 \
+  --mtdparts 'nmbm0:1024k(bl2),512k(u-boot-env),2048k(factory),256k(bdinfo),2048k(fip),235520k(ubi)' \
+  cudy_wr3000u-v1 25.12.5                              # keep vendor BL2/FIP + U-Boot env
 tools/prepare-nand.sh --local DIR cudy_m3000-v1 25.12.5   # own *-ubootmod-* build
 # layout variants: --no-bdinfo, --nor, --soc mt7621, --emmc
 ```
@@ -201,7 +203,10 @@ git format-patch --no-numbered -o ../../qemu-patches v10.1.0..mt7981
    `prepare-nand.sh`/CI, not QEMU): `openwrt=`, `openwrt-version=`,
    `openwrt-no-bdinfo=`, `openwrt-parts=`, `openwrt-emmc=`,
    `openwrt-emmc-layout=`, `openwrt-uboot=`, `openwrt-ubi-fip=`,
-   `openwrt-ubi-factory=`, `openwrt-nor-nand=`. Launcher-only: `lan-ip=`,
+   `openwrt-ubi-factory=`, `openwrt-nor-nand=`, `openwrt-mtdparts=`
+   (`prepare-nand.sh --mtdparts`: write `mtdparts=` to the vendor U-Boot
+   environment in u-boot-env, e.g. WR3000U: stock U-Boot's built-in
+   default has ubi=64 MB, OpenWrt uses 230 MB). Launcher-only: `lan-ip=`,
    `lan-forwards=`.
 2. LEDs from the DTS (never hand-write when the DTS exists):
    `python3 tools/dts-leds.py --openwrt src/openwrt PRESET` (print) /
