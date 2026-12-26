@@ -23,7 +23,8 @@
 #                  nic (taps on br0 = the physical network!), none,
 #                  user (this PC only: QEMU forwards 127.0.0.1 ports to the
 #                  router, preset keys lan-ip / lan-forwards, default
-#                  192.168.1.1 and 8080:80,8443:443,8022:22)
+#                  192.168.1.1 and 8080:80,8443:443,8022:22; optional /tcp or
+#                  /udp suffix per entry)
 #   -p PORTS       LAN ports to connect, e.g. "1" (default) or "1 3".
 #                  Connecting several ports to the same host bridge creates
 #                  a loop (the router bridges its LAN ports), so use one
@@ -207,28 +208,56 @@ none) ;;
 esac
 if [ "$LAN" = user ]; then
     # QEMU user-mode network: a virtual PC in the router's /24 (addresses
-    # not clashing with the router), no outgoing connections, only the
-    # forwards from 127.0.0.1
+    # not clashing with the router), no outgoing connections (unless a UDP
+    # forward needs replies through libslirp), only the forwards from 127.0.0.1
+    lan_id=lan1
+    case ",$MOPTS," in
+    *,ports=*lan1*,*|*,gmac0-port=lan1,*|*,gmac1-port=lan1,*) ;;
+    *,gmac0-port=lan,*|*,gmac1-port=lan,*) lan_id=lan ;;
+    esac
     net=${LANIP%.*}; r=${LANIP##*.}; free=()
     for i in $(seq 250 -1 1); do [ "$i" != "$r" ] && free+=($i); [ ${#free[@]} = 3 ] && break; done
-    # dhcp=off: the router is the DHCP server of its LAN (OpenWrt's dnsmasq
-    # does not serve DHCP when it sees another server on br-lan)
-    a="user,id=lan1,net=$net.0/24,host=$net.${free[0]},dns=$net.${free[1]},dhcpstart=$net.${free[2]},dhcp=off,restrict=on"
+    has_udp=0
     busy=
+    fwd_opts=
     for f in ${LANFWD//[,;]/ }; do
-        # QEMU cannot start when a forwarded port is taken: check first
-        if (exec 3<>"/dev/tcp/127.0.0.1/${f%%:*}") 2>/dev/null; then
-            busy="$busy ${f%%:*}"
+        proto=tcp
+        spec=$f
+        case $f in
+        */*) proto=${f##*/}; spec=${f%/*} ;;
+        esac
+        case $proto in
+        tcp|udp) ;;
+        *) echo "bad protocol in lan-forwards entry: $f (expected tcp or udp)" >&2; exit 1 ;;
+        esac
+        case $spec in
+        *:*) ;;
+        *) echo "bad lan-forwards entry: $f (expected hostPort:guestPort[/tcp|/udp])" >&2; exit 1 ;;
+        esac
+        hp=${spec%%:*}; gp=${spec##*:}
+        if [ "$proto" = udp ]; then
+            has_udp=1
+        elif (exec 3<>"/dev/tcp/127.0.0.1/$hp") 2>/dev/null; then
+            # QEMU cannot start when a forwarded TCP port is taken: check first
+            busy="$busy $hp"
         fi
+        fwd_opts="$fwd_opts,hostfwd=$proto:127.0.0.1:$hp-$LANIP:$gp"
     done
     if [ -n "$busy" ]; then
         echo "port(s)$busy of 127.0.0.1 already in use (another emulator?):" \
              "stop that program or change lan-forwards (-o lan-forwards=...)" >&2
         exit 1
     fi
+    # dhcp=off: the router is the DHCP server of its LAN (OpenWrt's dnsmasq
+    # does not serve DHCP when it sees another server on br-lan).
+    # libslirp drops guest UDP replies under restrict=on even for hostfwd=udp.
+    a="user,id=$lan_id,net=$net.0/24,host=$net.${free[0]},dns=$net.${free[1]},dhcpstart=$net.${free[2]},dhcp=off"
+    [ "$has_udp" = 0 ] && a="$a,restrict=on"
+    a="$a$fwd_opts"
     for f in ${LANFWD//[,;]/ }; do
-        a="$a,hostfwd=tcp:127.0.0.1:${f%%:*}-$LANIP:${f##*:}"
-        echo "LAN1: http(s)/ssh 127.0.0.1:${f%%:*} -> $LANIP:${f##*:}" >&2
+        proto=tcp; spec=$f
+        case $f in */*) proto=${f##*/}; spec=${f%/*} ;; esac
+        echo "LAN ($lan_id): $proto 127.0.0.1:${spec%%:*} -> $LANIP:${spec##*:}" >&2
     done
     NET+=(-netdev "$a$LAN_EXTRA")
 fi
