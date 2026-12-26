@@ -13,7 +13,7 @@ or [on Yandex Disk](https://yadi.sk/d/Re-w1Nm1DBFhOw): the packages of the
 latest release, its presets archive (`Router-Emulator-<version>-presets.zip`)
 and ready flash folders, one archive per folder
 (`Router-Emulator-<folder>.zip`, e.g. `Router-Emulator-nand-wr3000p.zip`),
-for all presets except Keenetic KN-1012 and Routerich AX3000 v1 (they need
+for all presets except Keenetic KN-1012 / KN-3812 / KN-1910 and Routerich AX3000 v1 (they need
 dumps of your own router, which are not built). Unpack the presets archive
 and the folders of the boards you need over a package.
 
@@ -187,6 +187,7 @@ choose it once more after updating.
 | Huasifei WH3000 Pro NAND | 2.5G LAN RTL8221B + 1G WAN built-in PHY, no switch | DDR4 1 GB | 256 MB, no bdinfo | 3.0 | vendor (NMBM) |
 | Huasifei WH3000R NAND | 1G WAN built-in PHY + 3×1G LAN MT7531 | DDR3 512 MB | 256 MB, no bdinfo | 3.0 | vendor (NMBM) |
 | Keenetic KN-1012 | 1G WAN built-in PHY + 4×1G LAN MT7531 (SFP not emulated) | DDR4 512 MB | 256 MB | 3.0 | vendor (NMBM) |
+| Keenetic KN-3812 | 1G WAN built-in PHY + 3×1G LAN MT7531 | DDR4 512 MB | 256 MB | 3.0 | vendor (NMBM) |
 | Xiaomi Redmi AX6000 (MT7986A) | 4×1G MT7531 (WAN = port 4) | DDR4 512 MB | 128 MB | – | OpenWrt (U-Boot layout) |
 | Netcore N60 (MT7986A) | 2.5G WAN RTL8221B + 4×1G MT7531 | DDR3 256 MB | 128 MB | – | OpenWrt |
 | Netcore N60 Pro (MT7986A) | 2.5G WAN GPY211 + 2.5G LAN GPY211 on switch port 5 + 3×1G MT7531 | DDR4 512 MB | 128 MB | 3.0 | OpenWrt |
@@ -210,6 +211,7 @@ choose it once more after updating.
 | Cudy M1300 v2 (**MT7621A**, MIPS) | 1G WAN (MT7530 PHY 4 muxed to GMAC1) + 1G LAN MT7530 port 3; Wi-Fi MT7603E + MT7663E (MT7613BE) on PCIe (radio silent) | DDR3 128 MB | **SPI-NOR 16 MB** | – | stock Cudy U-Boot 1.1.3 + OpenWrt; the stock Cudy firmware (LEDE, kernel 4.4) from a dump of your own router's flash |
 | Xiaomi Mi Router 4A Gigabit Edition v2 (**MT7621A**, MIPS) | 1G WAN (MT7530 port 3) + 2×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) on PCIe (radio silent) | DDR3 128 MB | **SPI-NOR 16 MB** (Xiaomi layout) | – | stock Xiaomi U-Boot 2018.09 + OpenWrt |
 | Xiaomi Mi Router 4A Gigabit Edition v2, 32 / 64 MB (**MT7621A**, MIPS) | 1G WAN (MT7530 port 3) + 2×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) on PCIe (radio silent) | DDR3 128 MB | **SPI-NOR 32 / 64 MB** (replaced chip) | – | Breed 1.1 (32 MB) / OpenWrt U-Boot built for it + OpenWrt (ImageBuilder, own DTB) |
+| Keenetic KN-1910 (**MT7621A**, MIPS) | 5×1G MT7530 (WAN = port 0) | DDR3 128 MB | **parallel NAND 128 MB** | 3.0 | vendor (pass `-- -smp 1` for KeeneticOS 4.9) |
 
 Netis boards have no bdinfo partition (FIP at 0x380000, ubi at 0x580000;
 MACs in Factory): presets set `openwrt-no-bdinfo=1`. The MT7986 boards use
