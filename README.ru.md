@@ -14,7 +14,7 @@
 релиза, его архив пресетов (`Router-Emulator-<версия>-presets.zip`)
 и готовые папки флеша, по архиву на папку
 (`Router-Emulator-<папка>.zip`, например `Router-Emulator-nand-wr3000p.zip`),
-для всех пресетов, кроме Keenetic KN-1012 и Routerich AX3000 v1 (им нужны
+для всех пресетов, кроме Keenetic KN-1012 / KN-3812 / KN-1910 и Routerich AX3000 v1 (им нужны
 дампы собственного роутера, такие папки не собираются). Распакуйте поверх
 пакета архив пресетов и папки нужных плат.
 
@@ -192,6 +192,7 @@ Windows-лаунчер тоже хранит последнюю папку фл�
 | Huasifei WH3000 Pro NAND | 2.5G LAN RTL8221B + 1G WAN встроенный PHY, без коммутатора | DDR4 1 ГБ | 256 МБ, без bdinfo | 3.0 | стоковый (NMBM) |
 | Huasifei WH3000R NAND | 1G WAN встроенный PHY + 3×1G LAN MT7531 | DDR3 512 МБ | 256 МБ, без bdinfo | 3.0 | стоковый (NMBM) |
 | Keenetic KN-1012 | 1G WAN встроенный PHY + 4×1G LAN MT7531 (SFP не эмулируется) | DDR4 512 МБ | 256 МБ | 3.0 | стоковый (NMBM) |
+| Keenetic KN-3812 | 1G WAN встроенный PHY + 3×1G LAN MT7531 | DDR4 512 МБ | 256 МБ | 3.0 | стоковый (NMBM) |
 | Xiaomi Redmi AX6000 (MT7986A) | 4×1G MT7531 (WAN = порт 4) | DDR4 512 МБ | 128 МБ | – | OpenWrt (U-Boot layout) |
 | Netcore N60 (MT7986A) | 2.5G WAN RTL8221B + 4×1G MT7531 | DDR3 256 МБ | 128 МБ | – | OpenWrt |
 | Netcore N60 Pro (MT7986A) | 2.5G WAN GPY211 + 2.5G LAN GPY211 на порту 5 коммутатора + 3×1G MT7531 | DDR4 512 МБ | 128 МБ | 3.0 | OpenWrt |
@@ -215,6 +216,7 @@ Windows-лаунчер тоже хранит последнюю папку фл�
 | Cudy M1300 v2 (**MT7621A**, MIPS) | 1G WAN (PHY 4 MT7530 напрямую на GMAC1) + 1G LAN порт 3 MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) на PCIe («радиомолчащие») | DDR3 128 МБ | **SPI-NOR 16 МБ** | – | стоковый U-Boot 1.1.3 Cudy + OpenWrt; стоковая прошивка Cudy (LEDE, ядро 4.4) — из дампа флеша вашего роутера |
 | Xiaomi Mi Router 4A Gigabit Edition v2 (**MT7621A**, MIPS) | 1G WAN (порт 3 MT7530) + 2×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) на PCIe («радиомолчащие») | DDR3 128 МБ | **SPI-NOR 16 МБ** (разметка Xiaomi) | – | стоковый U-Boot 2018.09 Xiaomi + OpenWrt |
 | Xiaomi Mi Router 4A Gigabit Edition v2, 32 / 64 МБ (**MT7621A**, MIPS) | 1G WAN (порт 3 MT7530) + 2×1G LAN MT7530; Wi-Fi MT7603E + MT7663E (MT7613BE) на PCIe («радиомолчащие») | DDR3 128 МБ | **SPI-NOR 32 / 64 МБ** (заменённый чип) | – | Breed 1.1 (32 МБ) / U-Boot OpenWrt, собранный под неё + OpenWrt (ImageBuilder, свой DTB) |
+| Keenetic KN-1910 (**MT7621A**, MIPS) | 5×1G MT7530 (WAN = порт 0) | DDR3 128 МБ | **параллельный NAND 128 МБ** | 3.0 | стоковый (для KeeneticOS 4.9 передайте `-- -smp 1`) |
 
 У плат Netis нет раздела bdinfo (FIP с 0x380000, ubi с 0x580000; MAC — в
 Factory): в пресетах стоит `openwrt-no-bdinfo=1`. У плат на MT7986 та же
