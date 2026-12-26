@@ -1,0 +1,43 @@
+From f6316765b5875528ec91fd2159ba7a237767be72 Mon Sep 17 00:00:00 2001
+From: spatiumstas <79056064+spatiumstas@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 16:43:51 +0300
+Subject: [PATCH] hw/arm/filogic/mtk_eth: keep PDMA interrupt groups on FE IRQ
+ lines
+
+Commit 94c76e89 (SDK interrupt routing) entered the non-mainline
+FE_INT_GRP branch whenever FE_INT_GRP != 0x21021000 and routed g[n]
+(PDMA_GRP_MSK(n) at 0x294 + 8*n) to pdma_irq[n] (GIC 189..192) instead
+of irq[n] (GIC 196..199).
+
+KeeneticOS (mt7986_eth.ko on KN-1012 / KN-3812) programs FE_INT_GRP =
+0x21021030, leaves PDMA_IRQ_MASK = 0, and enables RX exclusively via
+PDMA_GRP_MSK(2) = 0x40000000 while listening on FE IRQs 196..199.
+Routing g[n] to pdma_irq[n] broke RX delivery for KeeneticOS (TX worked,
+RX stayed at 0 packets).
+
+Per NETSYS v2, PDMA_GRP_STS/MSK(n) select sources for FE interrupt line
+n (s->irq[n]), whereas kernel 5.4 SDK drivers (SNR-CPE-AX2, stock Cudy)
+leave PDMA_GRP_MSK(n) = 0 and take RX on pdma_irq[n] via PDMA_IRQ_MASK.
+Keep g[n] on s->irq[n] and (p | p2) & rx on s->pdma_irq[n].
+---
+ hw/arm/filogic/mtk_eth.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/hw/arm/filogic/mtk_eth.c b/hw/arm/filogic/mtk_eth.c
+index f167cfb..2da8280 100644
+--- a/hw/arm/filogic/mtk_eth.c
++++ b/hw/arm/filogic/mtk_eth.c
+@@ -1797,8 +1797,8 @@ static void fe_update_irq(MtkEthState *s)
+         for (int n = 0; n < 4; n++) {
+             uint32_t rx = n ? BIT(16 + n) : 0x40014000;
+ 
+-            qemu_set_irq(s->irq[n], fe[n]);
+-            qemu_set_irq(s->pdma_irq[n], ((p | p2) & rx) || g[n]);
++            qemu_set_irq(s->irq[n], fe[n] || g[n]);
++            qemu_set_irq(s->pdma_irq[n], (p | p2) & rx);
+         }
+         return;
+     }
+-- 
+2.47.3
+
